@@ -1,37 +1,34 @@
-# Unit Tests for tf-atom-lambda-layer-version-aws
-#
-# These tests use a mock AWS provider — no real AWS calls are made.
-# Run with:         terraform test -test-directory=tests/unit
-# Run verbose:      terraform test -test-directory=tests/unit -verbose
-# Run a single run: terraform test -test-directory=tests/unit -run "creates_when_enabled"
-#
-# NOTE: assertions target plan-KNOWN values only (the tf-label context and
-# the `enabled` flag). Computed AWS attributes (arn/id) are unknown under a
-# mock provider and would error if asserted on.
-
 mock_provider "aws" {}
 
+# Standard tf-label inputs shared by every run block below.
 variables {
-  namespace = "eg"
-  stage     = "test"
-  name      = "thing"
+  namespace           = "eg"
+  stage               = "test"
+  name                = "thing"
+  s3_bucket           = "example-bucket"
+  s3_key              = "layers/example.zip"
+  compatible_runtimes = ["provided.al2023"]
 }
 
-# ---------------------------------------------------------------------------
-# Test: module is enabled by default and exposes the enabled flag
-# ---------------------------------------------------------------------------
 run "creates_when_enabled" {
   command = plan
 
   assert {
     condition     = output.enabled == true
-    error_message = "Module should be enabled by default (enabled output must be true)."
+    error_message = "Module should report enabled = true when enabled is left at its default."
+  }
+
+  assert {
+    condition     = length(aws_lambda_layer_version.this) == 1
+    error_message = "Exactly one aws_lambda_layer_version should be planned when enabled."
+  }
+
+  assert {
+    condition     = aws_lambda_layer_version.this[0].layer_name == "eg-test-thing"
+    error_message = "Layer name should default to the tf-label id."
   }
 }
 
-# ---------------------------------------------------------------------------
-# Test: disabling the module turns the enabled flag off
-# ---------------------------------------------------------------------------
 run "disabled_creates_nothing" {
   command = plan
 
@@ -41,6 +38,16 @@ run "disabled_creates_nothing" {
 
   assert {
     condition     = output.enabled == false
-    error_message = "When enabled = false, the enabled output must be false (module creates nothing)."
+    error_message = "Module should report enabled = false when enabled = false is passed."
+  }
+
+  assert {
+    condition     = length(aws_lambda_layer_version.this) == 0
+    error_message = "No aws_lambda_layer_version should be planned when disabled."
+  }
+
+  assert {
+    condition     = output.id == null && output.arn == null
+    error_message = "id and arn outputs should be null when the module is disabled."
   }
 }
