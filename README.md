@@ -30,7 +30,7 @@ A single-purpose ("atom") Terraform module for provisioning an **AWS Lambda laye
 
 ```hcl
 module "lambda_layer_version" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-lambda-layer-version-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-lambda-layer-version-aws.git?ref=v1.1.0"
 
   # tf-label context (required for consistent naming)
   namespace   = "eg"
@@ -49,7 +49,7 @@ Disable the module (create nothing) by setting `enabled = false`:
 
 ```hcl
 module "lambda_layer_version" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-lambda-layer-version-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-lambda-layer-version-aws.git?ref=v1.1.0"
 
   enabled   = false
   namespace = "eg"
